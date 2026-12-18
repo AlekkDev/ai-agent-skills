@@ -42,6 +42,7 @@ void BroadcastState( bool on )
 
 Key points:
 
+- `[Sync]` already replicates `IsOn`, so passing it to `BroadcastState` is only for immediate ordered event/visual application; late joiners still rely on the synced value.
 - `[Rpc.Broadcast]` runs on both the host/sender and connected clients and is reliable by default. `NetFlags.HostOnly` restricts a broadcast to the host/sender, preventing clients from spoofing state-apply messages.
 - RPCs are events, not durable state. Late joiners rely on `[Sync]` values and `OnStart`/`OnUpdate` reconciliation, so broadcast apply methods must be idempotent and `[Sync]` must hold everything needed to reconstruct visuals.
 - Guard local-only work (input, camera, HUD, viewmodel, cursor) with `if ( IsProxy ) return;`. Do not use `IsProxy` to block interaction on scene objects for non-host players; route the request to the host instead.
