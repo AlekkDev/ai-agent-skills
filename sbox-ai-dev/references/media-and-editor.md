@@ -41,12 +41,12 @@ Avoid blind retry loops: if a fix fails twice, stop editing, dump live object/sc
 
 - First attach to any already-running Editor with `sbox-cli.exe --call editor_status` (or the CLI's instance listing) and reuse it.
 - Only launch S&box if no Editor is running. Never run concurrent `sbox-cli.exe` calls or simultaneous scene/prefab edits.
-- At most one worker/tool may invoke `sbox-cli.exe`, hold Play mode, or touch scene/prefab state at a time. Read-only audits should not invoke `sbox-cli.exe`.
+- At most one tool or process may invoke `sbox-cli.exe`, hold Play mode, or touch scene/prefab state at a time. Read-only audits should not invoke `sbox-cli.exe`.
 - Serialize Play-mode verification and scene edits; a Play-mode verifier should not edit source files concurrently.
 
 ### Detached Editor Launch
 
-Launch `sbox-dev.exe` detached through `Invoke-CimMethod` so the worker's job object (`KILL_ON_JOB_CLOSE`) cannot terminate the Editor when the worker exits:
+Launch `sbox-dev.exe` detached through `Invoke-CimMethod` so the launching process's job object (`KILL_ON_JOB_CLOSE`) cannot terminate the Editor when the shell exits:
 
 ```powershell
 $sbox   = '<SBOX_INSTALL>\sbox-dev.exe'

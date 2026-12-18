@@ -17,7 +17,7 @@ Use this skill for S&box C# components, Razor/SCSS UI, networked gameplay, media
 
 ## Core Rules
 
-- **Thinking Hygiene:** Before mutating, check the task-relevant s&box API notes (`docs/SBOX_API_NOTES.md`, engine docs/source). Avoid retry loops; after two failed attempts, stop and prove the root cause from live state. Before finishing, verify the build, `.IsValid()` guards, and HUD `pointer-events`.
+- **Verify Before Mutating:** Before changing code, check the task-relevant s&box API notes (`docs/SBOX_API_NOTES.md`, engine docs/source). Avoid retry loops; after two failed attempts, stop and prove the root cause from live state. Before finishing, verify the build, `.IsValid()` guards, and HUD `pointer-events`.
 - Use `namespace Sandbox;` and `public sealed class ... : Component` for runtime components (`sealed` keeps IL hotloading clean). Override `OnAwake`, `OnStart`, `OnUpdate`, `OnFixedUpdate`, `OnEnabled`, `OnDisabled`, `OnDestroy`.
 - Do not use Unity or Godot idioms (`MonoBehaviour`, `Update`, `SerializeField`, `Instantiate`, `GetComponent<T>()`). Verify unfamiliar signatures against the installed engine docs/source or project API notes before writing code.
 - Respect the sandboxed API whitelist: use `Log.Info` instead of `Console.WriteLine`, `FileSystem.Data`/`FileSystem.Mounted` instead of raw `System.IO.File`, and no `System.Reflection` in runtime gameplay code. Keep temporary probe scripts outside the project folder and delete them plus any `.meta` files afterward.
@@ -31,7 +31,7 @@ Use this skill for S&box C# components, Razor/SCSS UI, networked gameplay, media
 - Prefer `.webm` (VP9/VP8) for direct video playback. Dispose and recreate `VideoPlayer` when changing URLs or formats; gate frames on `Width > 1 && Height > 1 && Texture is { IsLoaded: true }`; call `Present()` every frame; re-assert the renderer material override while powered on.
 - Verify runtime behavior after gameplay, UI, media, camera, physics, or networking edits. Compilation alone is not proof: inspect live `Game.ActiveScene` state, `read_console` for zero errors, `asset_search` with `compileFailedOnly: true` for zero failures, and screenshots when visual output matters.
 - Never hand-edit `.scene` JSON or read raw scene/prefab files when the Editor/CLI can query them. Stop Play mode before mutating or saving scene state; mark scenes dirty through Editor scripting before `save_scene`.
-- Respect the Single-Editor S&box Lock: at most one worker/tool invokes `sbox-cli.exe` or holds Play mode/scene/prefab edits at a time. Attach to an already-running Editor first; only launch a detached `sbox-dev.exe` when none is running.
+- Respect the Single-Editor S&box Lock: at most one tool or process invokes `sbox-cli.exe` or holds Play mode/scene/prefab edits at a time. Attach to an already-running Editor first; only launch a detached `sbox-dev.exe` when none is running.
 
 ## Working Loop
 
