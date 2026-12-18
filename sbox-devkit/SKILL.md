@@ -1,0 +1,59 @@
+---
+name: sbox-devkit
+description: "Combined s&box development skill: battle-tested production patterns for host-authoritative netcode, async safety, pointer-safe Razor/SCSS UI, media playback, and editor verification, plus a 17-file engine API encyclopedia covering scenes, components, UI, multiplayer, input/physics, editor tooling, services, avatars, rendering, audio, ActionGraph, VR/voice, examples, API schemas, and console. Use when implementing, reviewing, or debugging s&box gameplay, UI, assets, or editor workflows."
+---
+
+# s&box Devkit
+
+Combined public-safe Agent Skill for s&box development: production patterns and gotchas layered over an engine API encyclopedia.
+
+> **Version & attribution:** Verified patterns Dec 2026. Engine references under `references/engine/` are derived from the MIT-licensed [fobiat/sbox-skill](https://github.com/fobiat/sbox-skill) at s&box 26.08.05. See [THIRD_PARTY_LICENSE.txt](THIRD_PARTY_LICENSE.txt).
+
+> **API drift (s&box 26.12.18):** `ProjectConfig.GetCompileSettings` was removed; `Project.LoadMinimal` now takes a `bool registering` parameter; `HitboxTags` was removed in favor of `SyncFlags`. Check these signatures against current engine docs before use.
+
+**Progressive loading:** There are 21 reference files total (4 production patterns + 17 engine references). Read only the reference file needed for the current task; never load all 21 files at once.
+
+**Official engine docs:** [https://sbox.game/llms.txt](https://sbox.game/llms.txt) · installed engine skills: `sbox-cli --skill` and `sbox-cli --skill <name>`.
+
+## Part A: Production Patterns & Gotchas
+
+| Need | Read |
+| --- | --- |
+| Host-authoritative RPCs, untrusted input, cooldowns, disconnect cleanup, async `.IsValid()` and stale requests | [Netcode and async](references/patterns/netcode-and-async.md) |
+| Passive HUD pointer hygiene, `BuildHash()` render discipline, modal input/focus/cursor safety | [UI, Razor, and SCSS](references/patterns/ui-razor-scss.md) |
+| `dotnet build` vs `sbox-cli` Play-mode verification, detached Editor launch, single-Editor lock | [Editor verification](references/patterns/editor-verification.md) |
+| Optional: `VideoPlayer` streaming, `.webm` vs `.mp4`/AV1, stale first-play frame, glow sampling, spatial audio, async `.srt` subtitles | [Media playback](references/patterns/media-playback.md) |
+
+## Part B: Engine API Encyclopedia
+
+| Need | Read |
+| --- | --- |
+| Scene, GameObject, and Component fundamentals | [01_SCENE.md](references/engine/01_SCENE.md) |
+| Component library and lifecycle API surface | [02_COMPONENTS.md](references/engine/02_COMPONENTS.md) |
+| Panels, Razor, and the UI layer | [03_UI.md](references/engine/03_UI.md) |
+| Multiplayer networking APIs and replication | [04_NETWORKING.md](references/engine/04_NETWORKING.md) |
+| Input, traces, and physics | [05_INPUT_PHYSICS.md](references/engine/05_INPUT_PHYSICS.md) |
+| Editor tooling | [06_EDITOR.md](references/engine/06_EDITOR.md) |
+| Services and persistence | [07_SERVICES.md](references/engine/07_SERVICES.md) |
+| Avatar and clothing systems | [08_AVATARS.md](references/engine/08_AVATARS.md) |
+| Shaders and rendering | [09_RENDERING.md](references/engine/09_RENDERING.md) |
+| Audio and localization | [10_AUDIO.md](references/engine/10_AUDIO.md) |
+| ActionGraph | [11_ACTIONGRAPH.md](references/engine/11_ACTIONGRAPH.md) |
+| VR and voice | [12_VR_VOICE.md](references/engine/12_VR_VOICE.md) |
+| Worked examples | [13_EXAMPLES.md](references/engine/13_EXAMPLES.md) |
+| Editor MCP server and live verification ledger | [14_VERIFICATION.md](references/engine/14_VERIFICATION.md) |
+| API schema: core classes | [15_API_CORE.md](references/engine/15_API_CORE.md) |
+| API schema: extended reference index | [16_API_INDEX.md](references/engine/16_API_INDEX.md) |
+| Console surface | [17_CONSOLE.md](references/engine/17_CONSOLE.md) |
+
+## Core Rules
+
+- **Verify before writing:** Confirm unfamiliar signatures against the installed engine docs/source, `sbox-cli --skill`, or the relevant engine reference before coding.
+- **S&box idioms:** Use `namespace Sandbox;` and `public sealed class ... : Component`; prefer `OnAwake`/`OnStart`/`OnUpdate`/`OnFixedUpdate`/`OnEnabled`/`OnDisabled`/`OnDestroy` over Unity or Godot lifecycle methods.
+- **Sandboxed API whitelist:** Use `Log.Info` instead of `Console.WriteLine`, `FileSystem.Data`/`FileSystem.Mounted` instead of raw `System.IO.File`, and no `System.Reflection` in runtime code.
+- **Validity and async safety:** Check `.IsValid()` on GameObjects/Components and after every `await`; pair async work with a request-id plus current-key/url check so stale results cannot apply.
+- **Networking authority:** Guard local input, camera, viewmodel, HUD, and cursor logic with `if ( IsProxy ) return;`. Route scene mutations to the host via `[Rpc.Host]`, validate every RPC parameter as untrusted input, key state by `Connection.Id`, and replicate results with `[Rpc.Broadcast( NetFlags.HostOnly )]` plus `[Sync]`.
+- **UI pointer hygiene:** Set the HUD root and every passive layer to `pointer-events: none`; only an active modal backdrop and its dialog may use `pointer-events: all`.
+- **Build is not runtime proof:** Treat `dotnet build` as a static check. After gameplay, UI, media, camera, physics, or networking changes, verify Play-mode state via `Game.ActiveScene`, `read_console` with zero errors, `asset_search` with `compileFailedOnly`, and screenshots for visual changes.
+- **Single-Editor lock:** Never run concurrent `sbox-cli.exe` calls or edit scenes/prefabs simultaneously. Attach to a running Editor before launching one, invoke `sbox-cli.exe` by its full path, stop Play mode before mutating or saving, and never hand-edit `.scene` JSON when the Editor/CLI can do it safely.
+- **Two-strike rule:** If a fix fails twice, stop editing blindly and prove the root cause from live state or engine/reference source before changing code again.
