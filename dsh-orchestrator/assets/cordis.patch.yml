@@ -1,0 +1,41 @@
+# Sanitized example dsh profile patch.
+# Copy into <dsh-home>/profiles/<profile>/cordis.patch.yml and customize.
+# - No API keys: apiKeyEnv names an environment variable you set separately.
+# - No personal paths: use placeholders or leave stats dataDir empty to use
+#   <dsh-home>/stats/ by default.
+# - The stats plugin is bundled via the profile package.json bundle list
+#   ("dsh-plugin-stats"); this patch configures its existing `stats` entry and
+#   adds the provider/default model. Do not duplicate the `stats` insert here.
+
+- id: llm-pi-ai
+  config:
+    providers:
+      openkodo:
+        displayName: OpenKodo
+        apiKeyEnv: OPENKODO_API_KEY
+        api: openai-completions
+        baseURL: https://api.openkodo.ai/v1
+        headers:
+          x-opencode-session: dsh-openkodo-worker
+        models:
+          - id: deepseek-v4.1-flash-1214
+            name: DeepSeek V4.1 Flash (1214)
+            contextWindow: 1048576
+            maxTokens: 128000
+            input:
+              - text
+              - image
+
+- id: agent-default-model
+  config:
+    provider: openkodo
+    model: deepseek-v4.1-flash-1214
+
+- id: stats
+  config:
+    # Leave empty to use <dsh-home>/stats/, or set a shared path via an
+    # environment-expanded value in your own untracked profile patch.
+    dataDir: ''
+    includeSessionIds: false
+    sampleMinIntervalMs: 0
+    maxPlausibleTps: 500
