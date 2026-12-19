@@ -93,12 +93,11 @@ debugging loops yourself.
 
 ### Parallel Blueprint Builders Pattern
 
-For scene/prefab construction that must run through a single-lock tool (e.g. an s&box
-Editor `run_csharp` pass): fan out **parallel workers** to author standalone builder
-scripts on disjoint files first, then execute all scripts in **one fast single-lock
-Editor pass**. This keeps the shared lock held briefly while still parallelizing script
-authoring; keep verification (visual/runtime checks) in separate workers from the
-scene-building pass.
+For bulk construction that must run through a single-lock tool: fan out **parallel
+workers** to author standalone builder scripts on disjoint files first, then execute all
+scripts in **one fast single-lock pass**. This keeps the shared lock held briefly while
+still parallelizing script authoring; keep verification (visual/runtime checks) in
+separate workers from the build pass.
 
 ## 4. Explicit File Ownership
 

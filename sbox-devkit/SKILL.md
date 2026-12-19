@@ -62,8 +62,12 @@ Combined public-safe Agent Skill for s&box development: production patterns and 
 
 - **`Cloud.Model` (SB2000):** pass a raw string literal (e.g. `Cloud.Model( "author.asset" )`), never a `const string` identifier.
 - **`Sandbox.Time`:** exposes `Now`, `NowDouble`, and `Delta`; there is no `Time.Frame` counter.
+- **`GameObject` paths:** `GameObject` has no `GetPath()` helper in s&box.
+- **Cloud weapon models:** they populate legacy `Model.AnimGraph` while `Model.AnimationGraph` is `null`.
 - **Multiplayer scene switches:** always use the host-only `Game.ChangeScene( SceneLoadOptions )` (auto-broadcasts to clients); never use `Scene.Load*` for multiplayer switches.
-- **WorldPanel facing +X:** identity rotation `(0,0,0,1)`. `Sandbox.UI` `Image.DrawTexture` defaults to `background-repeat: repeat` unless overridden.
-- **FBX materials:** never apply palette-atlas materials (such as pack-specific soft/colormap palette materials) onto unrelated FBX meshes; wrong UV assumptions cause checkerboards. Use generic surface materials instead.
+- **Edit-mode `run_csharp` builders:** use `Editor.SceneEditorSession.Active.Scene` (`Game.ActiveScene` is `null` outside Play mode).
+- **WorldPanel facing +X:** identity rotation `(0,0,0,1)` renders upright/unmirrored (e.g. `PanelSize 960×640`, `RenderScale 0.5`, scale `(2,2,2)` → `96×64` world units). WorldPanel CSS axis mapping is `+x → +Y`, `+y → +Z`, with `screenRot * Rotation.FromAxis( Vector3.Forward, 180f )`. `Sandbox.UI` `Image.DrawTexture` defaults to `background-repeat: repeat` unless overridden.
+- **FBX materials:** never apply palette-atlas materials (such as pack-specific soft/colormap palette materials like `ci_soft_*`) onto unrelated FBX meshes; wrong UV assumptions cause checkerboards. Use generic surface materials (e.g. `stylized_fabric_*`) instead.
 - **Standalone first-person arm rigs:** use frozen model sequences with camera-space prop placement, and keep viewmodel verification separate from scene-building workers.
+- **Local camera setup broadcasts:** always broadcast `ICameraSetup.Post` for the local camera even if a shared camera object reports `IsProxy`; gating it on `IsProxy` skips first-person viewmodel setup and makes FP weapons invisible. Visually verify FP weapon presentation in Play mode.
 - **Parallel blueprint building:** fan out parallel workers to author standalone `run_csharp` builder scripts first, then execute them in one fast single-lock Editor pass.
