@@ -57,3 +57,13 @@ Combined public-safe Agent Skill for s&box development: production patterns and 
 - **Build is not runtime proof:** Treat `dotnet build` as a static check. After gameplay, UI, media, camera, physics, or networking changes, verify Play-mode state via `Game.ActiveScene`, `read_console` with zero errors, `asset_search` with `compileFailedOnly`, and screenshots for visual changes.
 - **Single-Editor lock:** Never run concurrent `sbox-cli.exe` calls or edit scenes/prefabs simultaneously. Attach to a running Editor before launching one, invoke `sbox-cli.exe` by its full path, stop Play mode before mutating or saving, and never hand-edit `.scene` JSON when the Editor/CLI can do it safely.
 - **Two-strike rule:** If a fix fails twice, stop editing blindly and prove the root cause from live state or engine/reference source before changing code again.
+
+## Verified Engine & Asset Pitfalls
+
+- **`Cloud.Model` (SB2000):** pass a raw string literal (e.g. `Cloud.Model( "author.asset" )`), never a `const string` identifier.
+- **`Sandbox.Time`:** exposes `Now`, `NowDouble`, and `Delta`; there is no `Time.Frame` counter.
+- **Multiplayer scene switches:** always use the host-only `Game.ChangeScene( SceneLoadOptions )` (auto-broadcasts to clients); never use `Scene.Load*` for multiplayer switches.
+- **WorldPanel facing +X:** identity rotation `(0,0,0,1)`. `Sandbox.UI` `Image.DrawTexture` defaults to `background-repeat: repeat` unless overridden.
+- **FBX materials:** never apply palette-atlas materials (such as pack-specific soft/colormap palette materials) onto unrelated FBX meshes; wrong UV assumptions cause checkerboards. Use generic surface materials instead.
+- **Standalone first-person arm rigs:** use frozen model sequences with camera-space prop placement, and keep viewmodel verification separate from scene-building workers.
+- **Parallel blueprint building:** fan out parallel workers to author standalone `run_csharp` builder scripts first, then execute them in one fast single-lock Editor pass.

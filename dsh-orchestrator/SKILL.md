@@ -91,6 +91,15 @@ debugging loops yourself.
 - **Risky shared files serialize.** Files such as shared generated assets, central
   interfaces, or dependency locks must be owned by one worker per wave.
 
+### Parallel Blueprint Builders Pattern
+
+For scene/prefab construction that must run through a single-lock tool (e.g. an s&box
+Editor `run_csharp` pass): fan out **parallel workers** to author standalone builder
+scripts on disjoint files first, then execute all scripts in **one fast single-lock
+Editor pass**. This keeps the shared lock held briefly while still parallelizing script
+authoring; keep verification (visual/runtime checks) in separate workers from the
+scene-building pass.
+
 ## 4. Explicit File Ownership
 
 Every worker prompt must include:
