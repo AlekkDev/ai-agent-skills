@@ -83,3 +83,5 @@ Combined public-safe Agent Skill for s&box development: production patterns and 
 - **Dev primitive sizes:** `models/dev/box.vmdl` and `models/dev/sphere.vmdl` are 50 units (`scale 0.02` = 1u).
 - **Pixel sampling:** `Texture.GetPixel( x, y )` avoids `Bitmap` allocations from `GetBitmap()` + `bmp.GetPixel`.
 - **Avatar prefab safety:** never save `player.prefab` from an Editor tab with `Dresser.Source = LocalUser`.
+- **Razor `TextEntry` attributes must be capitalized:** use `Value=@...`, `OnTextEdited=@Handler`, `Placeholder=...` — lowercase `value`/`onvaluechanged` causes a runtime `InvalidCastException` (`TextEntry -> System.String`) in `BuildRenderTree` that silently truncates the modal after the `TextEntry`.
+- **Dynamic runtime textures on `ModelRenderer`:** never use `Material.Create(..., simple_color)` (missing shader → magenta checkerboard); clone a working complex/stylized `.vmat` via `Material.Load(...).CreateCopy()` and set `g_tColor` + `g_flSelfIllumBrightness`.
