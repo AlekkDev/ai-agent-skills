@@ -85,3 +85,7 @@ Combined public-safe Agent Skill for s&box development: production patterns and 
 - **Avatar prefab safety:** never save `player.prefab` from an Editor tab with `Dresser.Source = LocalUser`.
 - **Razor `TextEntry` attributes must be capitalized:** use `Value=@...`, `OnTextEdited=@Handler`, `Placeholder=...` — lowercase `value`/`onvaluechanged` causes a runtime `InvalidCastException` (`TextEntry -> System.String`) in `BuildRenderTree` that silently truncates the modal after the `TextEntry`.
 - **Dynamic runtime textures on `ModelRenderer`:** never use `Material.Create(..., simple_color)` (missing shader → magenta checkerboard); clone a working complex/stylized `.vmat` via `Material.Load(...).CreateCopy()` and set `g_tColor` + `g_flSelfIllumBrightness`.
+- **`Texture.LoadAsync` failure placeholder:** returns a non-null 1×1 placeholder on HTTP 404/failure — preflight HTTP or reject `<= 1×1` textures.
+- **Streaming HTTP reads:** `Http.RequestStreamAsync( url, cancellationToken: cts.Token )` supports true streaming byte-capped reads with timeout.
+- **`[Rpc.Broadcast( NetFlags.HostOnly )]`:** silently drops direct client calls — route client triggers through `[Rpc.Host] Request*` first.
+- **Edit-mode `run_csharp` scripts:** omit top-level `using` directives and set `Editor.SceneEditorSession.Active.HasUnsavedChanges = true`.
