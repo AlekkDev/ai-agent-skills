@@ -94,3 +94,7 @@ Combined public-safe Agent Skill for s&box development: production patterns and 
 - **`ModelRenderer.ShadowRenderType`** is a nested enum (`On`/`Off`); for bone-attached 3P props set `body.CreateBoneObjects = true`, parent to `body.GetBoneObject( "hold_R" )`, and tag local FP-only visuals `"viewer"` vs FP viewmodels `"viewmodel"`.
 - **Editor MCP:** `camera_screenshot` accepts a `camera` `Guid` parameter; use filtered `scene_spatial_dump` (bounds/type/tag/name) instead of full-scene dumps on large rooms.
 - **`MaterialAccessor`:** indexed enumeration exposes `Count`, `GetOriginal( int index )`, and `GetOverride( int index )` for inspecting `ModelRenderer` material slots/overrides.
+- **`Sandbox.Bitmap` pen/fill order:** `SetPen` overwrites `SetFill` before filled shapes — call `SetFill` immediately before each filled primitive and `SetPen` only before strokes; `DrawFittedText` centering can drift on engine `MeasuredWidth` (center manually if needed).
+- **Razor `PanelComponent` nesting fails:** mount child HUD overlays as plain `@inherits Panel` using `Game.ActiveScene` (never bare `Scene` in Panel markup).
+- **`run_csharp` RPC probes:** direct `[Rpc.Host]` calls reset `Rpc.Caller` to local — use host-state key aliasing + mock `ConnectionInfo` for multi-player probes and refresh static caches (e.g. `BuiltInDecks`) after hotload.
+- **Play-mode probes:** disabling `PlayerController` freezes `MainCamera`.
