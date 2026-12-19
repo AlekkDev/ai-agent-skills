@@ -89,3 +89,8 @@ Combined public-safe Agent Skill for s&box development: production patterns and 
 - **Streaming HTTP reads:** `Http.RequestStreamAsync( url, cancellationToken: cts.Token )` supports true streaming byte-capped reads with timeout.
 - **`[Rpc.Broadcast( NetFlags.HostOnly )]`:** silently drops direct client calls — route client triggers through `[Rpc.Host] Request*` first.
 - **Edit-mode `run_csharp` scripts:** omit top-level `using` directives and set `Editor.SceneEditorSession.Active.HasUnsavedChanges = true`.
+- **Procedural `Sandbox.Bitmap` (`Sandbox.Graphics.dll`):** paint with `SetFill`/`SetPen`/`DrawPolygon`/`DrawText` (`TextRendering.Scope`), then `bitmap.ToTexture( true )`; bind via `Material.Load( vmat ).CreateCopy()` + `material.Set( "g_tColor", texture )` and dispose the `Bitmap` afterward.
+- **Private per-peer RPCs:** wrap a `[Rpc.Broadcast( NetFlags.HostOnly )]` call in `using ( Rpc.FilterInclude( connection ) ) { ... }` while keeping shared `[Sync]` state masked (counts/placeholders only).
+- **`ModelRenderer.ShadowRenderType`** is a nested enum (`On`/`Off`); for bone-attached 3P props set `body.CreateBoneObjects = true`, parent to `body.GetBoneObject( "hold_R" )`, and tag local FP-only visuals `"viewer"` vs FP viewmodels `"viewmodel"`.
+- **Editor MCP:** `camera_screenshot` accepts a `camera` `Guid` parameter; use filtered `scene_spatial_dump` (bounds/type/tag/name) instead of full-scene dumps on large rooms.
+- **`MaterialAccessor`:** indexed enumeration exposes `Count`, `GetOriginal( int index )`, and `GetOverride( int index )` for inspecting `ModelRenderer` material slots/overrides.
