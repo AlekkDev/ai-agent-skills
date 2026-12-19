@@ -74,3 +74,12 @@ Combined public-safe Agent Skill for s&box development: production patterns and 
 - **Editor offscreen PNG capture:** `Texture.CreateRenderTarget()` → `camera.RenderToTexture( target )` → `target.GetBitmap()` → `bitmap.ToPng()`. Dispose `Texture`/`Bitmap` with `using`, destroy the temp `CameraComponent` in `finally`, and place an indoor top-down ortho camera just below ceiling height so the ceiling slab does not occlude the floorplan.
 - **Local camera setup broadcasts:** always broadcast `ICameraSetup.Post` for the local camera even if a shared camera object reports `IsProxy`; gating it on `IsProxy` skips first-person viewmodel setup and makes FP weapons invisible. Visually verify FP weapon presentation in Play mode.
 - **Parallel blueprint building:** fan out parallel workers to author standalone `run_csharp` builder scripts first, then execute them in one fast single-lock Editor pass.
+- **Remote web images (s&box 26.12.18):** `Texture.LoadFromUrl` does not exist; use `await Texture.LoadAsync( string url, bool warnOnMissing )` or `Texture.Load( string pathOrUrl, bool warnOnMissing )`, and guard with `.IsValid()` after `await`.
+- **Audio mixers:** `Sandbox.Audio.Mixer` has `Master`, `Default` (name `Game`), and `Voice` only — there is no `SFX` mixer; drive SFX with `Mixer.Default.Volume` and voice with `Mixer.Voice.Volume`.
+- **Networking lobbies:** `Networking.QueryLobbies( CancellationToken )`, `CreateLobby( LobbyConfig { Name, MaxPlayers, Privacy, Hidden, DestroyWhenHostLeaves } )`, `Connect( ulong )`; `LobbyPrivacy { Public, Private, FriendsOnly }`; `LobbyInformation { LobbyId, OwnerId, Members, MaxMembers, Name, Map, Game, Ping, IsFull, IsPasswordProtected, Data }`; `SteamId.ValueUnsigned`.
+- **`Sandbox.Voice`:** `WorldspacePlayback` (not `WorldSpace`), `Mode` (`Voice.ActivateMode`: `AlwaysOn`/`PushToTalk`/`Manual`), `Distance` (default `15000`); `Preferences.VoiceMode` setter is internal.
+- **Component `Task` property clash:** `Component` defines `Task`, so field initializers inside a `Component` must use fully qualified `System.Threading.Tasks.Task.CompletedTask`.
+- **`Input.Keyboard.Pressed`** takes a string key name (e.g. `"O"`), not a `KeyCode` enum.
+- **Dev primitive sizes:** `models/dev/box.vmdl` and `models/dev/sphere.vmdl` are 50 units (`scale 0.02` = 1u).
+- **Pixel sampling:** `Texture.GetPixel( x, y )` avoids `Bitmap` allocations from `GetBitmap()` + `bmp.GetPixel`.
+- **Avatar prefab safety:** never save `player.prefab` from an Editor tab with `Dresser.Source = LocalUser`.
