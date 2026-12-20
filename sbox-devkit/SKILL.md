@@ -98,3 +98,7 @@ Combined public-safe Agent Skill for s&box development: production patterns and 
 - **Razor `PanelComponent` nesting fails:** mount child HUD overlays as plain `@inherits Panel` using `Game.ActiveScene` (never bare `Scene` in Panel markup).
 - **`run_csharp` RPC probes:** direct `[Rpc.Host]` calls reset `Rpc.Caller` to local — use host-state key aliasing + mock `ConnectionInfo` for multi-player probes and refresh static caches (e.g. `BuiltInDecks`) after hotload.
 - **Play-mode probes:** disabling `PlayerController` freezes `MainCamera`.
+- **SB500 & `Array.Clone()`:** the sandboxed compiler prohibits `Array.Clone()` — use an explicit copy (`new T[len]` + `Array.Copy`, or `new List<T>(...)`).
+- **`MathF.Approximately` is absent:** compare with an epsilon (`MathF.Abs( a - b ) > eps`).
+- **Default `Input.config` `Chat` binding:** `enter`; new `Input.config` actions do not hotload until an Editor restart.
+- **Timed screenshot captures:** pause Play mode (`play_pause true`) right after state setup, capture, then resume.
